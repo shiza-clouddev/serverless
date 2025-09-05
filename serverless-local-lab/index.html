@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serverless Demo Frontend</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:2rem}
+.card{max-width:760px;padding:1.25rem;border:1px solid #eee;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+code{background:#f6f8fa;padding:2px 6px;border-radius:4px}
+button{padding:10px 16px;border-radius:8px;border:1px solid #ddd;cursor:pointer}
+button:hover{background:#f2f2f2}
+pre{background:#0b1426;color:#e6edf3;padding:12px;border-radius:10px;overflow:auto}
+.row{display:flex;gap:12px;align-items:center}
+input[type="text"]{padding:8px 10px;border-radius:8px;border:1px solid #ddd;min-width:260px}
+.muted{color:#6b7280}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Serverless Demo Frontend</h1>
+<p class="muted">Call the backend function (container) and see JSON response.</p>
+<label>Backend URL:</label>
+<div class="row">
+  <input id="url" type="text" value="http://hello-kn.default.127.0.0.1.nip.io:32589" readonly />
+  <button id="ping">Ping /</button>
+</div>
+<div class="row" style="margin-top:12px;">
+  <input id="echoText" type="text" placeholder="Type something to echo..." />
+  <button id="echoBtn">Call /echo/&lt;text&gt;</button>
+</div>
+<h3>Response</h3>
+<pre id="out">{ "hint": "Click a button above to call the function." }</pre>
+</div>
+<script>
+const out=document.getElementById('out');
+const base=document.getElementById('url').value.replace(/\/$/,'');
+async function callAPI(path){
+  out.textContent='Loading...';
+  try{
+    const res=await fetch(base+path);
+    const data=await res.json();
+    out.textContent=JSON.stringify(data,null,2);
+  }catch(e){
+    out.textContent='Error: '+e+'\n(Check if your backend is running and accessible)';
+  }
+}
+document.getElementById('ping').onclick=()=>callAPI('/');
+document.getElementById('echoBtn').onclick=()=>{
+  const text=encodeURIComponent(document.getElementById('echoText').value||'hello');
+  callAPI('/echo/'+text);
+};
+// Auto ping on page load
+window.onload=()=>document.getElementById('ping').click();
+</script>
+</body>
+</html>
